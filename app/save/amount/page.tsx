@@ -4,14 +4,31 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatNaira } from "@/lib/money";
 import { toNumber, useGuard, useSave } from "../SaveContext";
-import { ErrorText, MoneyInput, Row, StepHeader, focusField, h1, primary } from "../ui";
+import { ErrorText, MoneyInput, Row, StepHeader, focusField, h1, primary, sub } from "../ui";
+
+const toggle = (on: boolean) =>
+  `rounded-lg border py-2.5 text-sm font-semibold ${
+    on ? "border-brand bg-brand-light text-brand" : "border-line bg-white"
+  }`;
 
 export default function AmountPage() {
   const router = useRouter();
   const s = useSave();
   const ok = useGuard("income");
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
   if (!ok) return null;
+
+  function applySuggested() {
+    s.update({ amount: String(s.suggested / 100) });
+    setEditing(false);
+    setError("");
+  }
+
+  function enterAnother() {
+    setEditing(true);
+    setTimeout(() => focusField("amount"), 0);
+  }
 
   function next() {
     if (!(toNumber(s.amount) > 0)) {
@@ -33,21 +50,24 @@ export default function AmountPage() {
     <section>
       <StepHeader step={3} back="/save/recommendation" />
       <h1 className={h1}>How much would you like to save?</h1>
-      <p className="mt-2 text-sm text-muted">
+      <p className={sub}>
         Choose an amount that works for you. You can adjust it to suit your needs.
       </p>
 
-      <label htmlFor="amount" className="mt-6 block text-xs font-semibold tracking-wide">
+      <label htmlFor="amount" className="mt-6 block text-[11px] font-semibold tracking-wide text-muted">
         SAVINGS AMOUNT
       </label>
-      <MoneyInput id="amount" value={s.amount} onChange={(v) => s.update({ amount: v })} />
+      <MoneyInput id="amount" value={s.amount} onChange={(v) => s.update({ amount: v })} readOnly={!editing} big />
       <ErrorText message={error} />
-      <button
-        onClick={() => s.update({ amount: String(s.suggested / 100) })}
-        className="mt-2 text-sm font-medium text-brand"
-      >
-        Use suggested
-      </button>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <button type="button" onClick={applySuggested} className={toggle(!editing)}>
+          Use suggested
+        </button>
+        <button type="button" onClick={enterAnother} className={toggle(editing)}>
+          Enter another
+        </button>
+      </div>
 
       <div className="mt-4 rounded-2xl border border-line bg-white px-4">
         <Row k="Estimated remaining" v={formatNaira(s.remaining)} />
@@ -58,6 +78,9 @@ export default function AmountPage() {
       <button onClick={next} className={primary}>
         Continue
       </button>
+      <p className="mt-3 text-center text-xs text-muted">
+        Your savings amount cannot exceed your estimated remaining balance.
+      </p>
     </section>
   );
 }

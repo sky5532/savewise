@@ -16,3 +16,24 @@ body {
   background: var(--color-surface);
   color: var(--color-ink);
 }
+
+@keyframes confetti-in {
+  from {
+    transform: translateY(-24px) rotate(0deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(var(--r, 0deg));
+    opacity: 1;
+  }
+}
+
+.confetti-piece {
+  animation: confetti-in 700ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,9 +56,19 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-[480px] px-6 py-10">
-      <Image src="/logo.png" alt="SaveWise" width={160} height={80} priority />
-      <h1 className="mt-6 text-[26px] font-bold leading-tight">Welcome Back!</h1>
-      <p className="mt-1 text-sm text-muted">
+      <Link href="/welcome" aria-label="Back" className="mb-4 inline-block p-1">
+  <ArrowLeft size={20} />
+</Link>
+<Image
+  src="/images/logo-mark.webp"
+  alt="SaveWise"
+  width={600}
+  height={184}
+  priority
+  className="mx-auto h-auto w-[150px]"
+/>
+      <h1 className="mt-6 text-center text-[24px] font-bold leading-tight">Welcome Back!</h1>
+      <p className="mt-1 text-center text-[13px] text-muted">
         Log in to continue your saving habits.
       </p>
 

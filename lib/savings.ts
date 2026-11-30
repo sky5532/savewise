@@ -1,4 +1,4 @@
-import { getSession, saveSession } from "./auth";
+import { getSession } from "./auth";
 
 export type Goal = { name: string; targetKobo: number; savedKobo: number };
 export type Deposit = {
@@ -8,19 +8,24 @@ export type Deposit = {
   date: string;
 };
 
-const GOALS = "savewise.goals";
-const DEPOSITS = "savewise.deposits";
+type Store = "goals" | "deposits";
 
-function read<T>(key: string): T[] {
+// Each account gets its own data in this browser.
+const keyFor = (store: Store) =>
+  `savewise.${store}.${getSession()?.user.id ?? "guest"}`;
+
+function read<T>(store: Store): T[] {
   try {
-    return JSON.parse(localStorage.getItem(key) || "[]") as T[];
+    return JSON.parse(localStorage.getItem(keyFor(store)) || "[]") as T[];
   } catch {
     return [];
   }
 }
 
-export const getGoals = () => read<Goal>(GOALS);
-export const getDeposits = () => read<Deposit>(DEPOSITS);
+export const getGoals = () => read<Goal>("goals");
+export const getDeposits = () => read<Deposit>("deposits");
+export const getBalanceKobo = () =>
+  getDeposits().reduce((sum, d) => sum + d.amountKobo, 0);
 
 export function recordDeposit(input: {
   goal: string;
@@ -49,14 +54,7 @@ export function recordDeposit(input: {
     ...getDeposits(),
   ];
 
-  localStorage.setItem(GOALS, JSON.stringify(goals));
-  localStorage.setItem(DEPOSITS, JSON.stringify(deposits));
-
-  const session = getSession();
-  if (session) {
-    session.user.walletBalanceKobo += input.amountKobo;
-    saveSession(session);
-    return session.user.walletBalanceKobo;
-  }
-  return input.amountKobo;
+  localStorage.setItem(keyFor("goals"), JSON.stringify(goals));
+  localStorage.setItem(keyFor("deposits"), JSON.stringify(deposits));
+  return getBalanceKobo();
 }

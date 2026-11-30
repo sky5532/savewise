@@ -35,7 +35,7 @@ export default function ConfirmPage() {
 
   return (
     <section>
-      <StepHeader step={6} back="/save/review" />
+     <StepHeader step="final" back="/save/review" />
       <h1 className={h1}>Ready to make your saving count?</h1>
       <p className="mt-2 text-sm text-muted">Review your savings plan before confirming.</p>
 
