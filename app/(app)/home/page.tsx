@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CircleCheck, CirclePlus, Shield, Target, UserRound } from "lucide-react";
+import { CircleCheck, CirclePlus, Shield, Target, CircleUser } from "lucide-react";
 import { getSession, type User } from "@/lib/auth";
 import { formatNaira } from "@/lib/money";
 import { getDeposits, getGoals, type Deposit, type Goal } from "@/lib/savings";
@@ -48,7 +48,7 @@ export default function HomePage() {
   const total = deposits.reduce((sum, d) => sum + d.amountKobo, 0);
 
   return (
-    <main className="relative mx-auto max-w-[480px] overflow-hidden bg-white px-6 pb-0 pt-6">
+    <main className="relative mx-auto max-w-[480px] overflow-hidden bg-[#fdfdf6] px-6 pb-0 pt-6">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px]">
         <Image
           src="/images/home-pattern-v2.webp"
@@ -75,7 +75,7 @@ export default function HomePage() {
             aria-label="Profile"
             className="flex h-9 w-9 items-center justify-center rounded-full"
           >
-            <UserRound size={22} aria-hidden="true" />
+            <CircleUser size={26} aria-hidden="true" />
           </Link>
         </div>
 
